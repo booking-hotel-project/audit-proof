@@ -1,0 +1,25 @@
+spring:
+  application:
+    name: audit-proof-demo
+  datasource:
+    url: jdbc:h2:mem:audit;MODE=PostgreSQL;DB_CLOSE_DELAY=-1
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+  liquibase:
+    change-log: classpath:db/audit-proof/db.changelog-master.yaml
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+
+audit-proof:
+  chain-id: demo
+
+logging:
+  level:
+    ru.safoev.audit: INFO

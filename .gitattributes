@@ -1,0 +1,7 @@
+# Normalize line endings in the repository. Windows scripts keep CRLF.
+* text=auto
+*.sh text eol=lf
+*.cmd text eol=crlf
+*.bat text eol=crlf
+*.pem text eol=lf
+*.key text eol=lf

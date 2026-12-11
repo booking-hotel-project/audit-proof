@@ -1,0 +1,8 @@
+ru.safoev.audit.starter.AuditProofKeyAutoConfiguration
+ru.safoev.audit.starter.AuditProofAutoConfiguration
+ru.safoev.audit.starter.AuditProofWebAutoConfiguration
+ru.safoev.audit.starter.AuditProofSecurityAutoConfiguration
+ru.safoev.audit.starter.AuditProofAnnotationAutoConfiguration
+ru.safoev.audit.starter.AuditProofAnchorAutoConfiguration
+ru.safoev.audit.starter.AuditProofS3AnchorAutoConfiguration
+ru.safoev.audit.starter.AuditProofAwsKmsKeyAutoConfiguration

@@ -1,0 +1,228 @@
+databaseChangeLog:
+  - changeSet:
+      id: 001-create-audit-chains
+      author: audit-proof
+      changes:
+        - createTable:
+            tableName: audit_chains
+            columns:
+              - column:
+                  name: chain_id
+                  type: varchar(64)
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: last_sequence
+                  type: bigint
+                  constraints:
+                    nullable: false
+              - column:
+                  name: last_hash
+                  type: varchar(64)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: version
+                  type: bigint
+                  defaultValueNumeric: 0
+                  constraints:
+                    nullable: false
+
+  - changeSet:
+      id: 002-create-audit-events
+      author: audit-proof
+      changes:
+        - createTable:
+            tableName: audit_events
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: chain_id
+                  type: varchar(64)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: sequence_no
+                  type: bigint
+                  constraints:
+                    nullable: false
+              - column:
+                  name: event_type
+                  type: varchar(64)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: outcome
+                  type: varchar(16)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: actor_id
+                  type: uuid
+              - column:
+                  name: target_id
+                  type: uuid
+              - column:
+                  name: request_id
+                  type: varchar(64)
+              - column:
+                  name: ip_address
+                  type: varchar(45)
+              - column:
+                  name: user_agent
+                  type: varchar(512)
+              - column:
+                  name: error_code
+                  type: varchar(64)
+              - column:
+                  name: details_json
+                  type: varchar(65535)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: prev_hash
+                  type: varchar(64)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: hash
+                  type: varchar(64)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: occurred_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+        - addUniqueConstraint:
+            tableName: audit_events
+            columnNames: chain_id, sequence_no
+            constraintName: uk_audit_events_chain_sequence
+        - createIndex:
+            tableName: audit_events
+            indexName: idx_audit_events_chain_occurred
+            columns:
+              - column:
+                  name: chain_id
+              - column:
+                  name: occurred_at
+        - createIndex:
+            tableName: audit_events
+            indexName: idx_audit_events_actor
+            columns:
+              - column:
+                  name: actor_id
+        - createIndex:
+            tableName: audit_events
+            indexName: idx_audit_events_target
+            columns:
+              - column:
+                  name: target_id
+
+  - changeSet:
+      id: 003-create-audit-checkpoints
+      author: audit-proof
+      changes:
+        - createTable:
+            tableName: audit_checkpoints
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: chain_id
+                  type: varchar(64)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: sequence_no
+                  type: bigint
+                  constraints:
+                    nullable: false
+              - column:
+                  name: last_hash
+                  type: varchar(64)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: signature
+                  type: varchar(512)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: key_id
+                  type: varchar(64)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+        - createIndex:
+            tableName: audit_checkpoints
+            indexName: idx_audit_checkpoints_chain_sequence
+            columns:
+              - column:
+                  name: chain_id
+              - column:
+                  name: sequence_no
+        - createIndex:
+            tableName: audit_checkpoints
+            indexName: idx_audit_checkpoints_created
+            columns:
+              - column:
+                  name: created_at
+
+  - changeSet:
+      id: 004-add-audit-retention-floor
+      author: audit-proof
+      changes:
+        - addColumn:
+            tableName: audit_chains
+            columns:
+              - column:
+                  name: first_sequence
+                  type: bigint
+                  defaultValueNumeric: 0
+                  constraints:
+                    nullable: false
+              - column:
+                  name: first_hash
+                  type: varchar(64)
+                  defaultValue: "0000000000000000000000000000000000000000000000000000000000000000"
+                  constraints:
+                    nullable: false
+
+  - changeSet:
+      id: 005-checkpoint-algorithm
+      author: audit-proof
+      changes:
+        - addColumn:
+            tableName: audit_checkpoints
+            columns:
+              - column:
+                  name: algorithm
+                  type: varchar(32)
+                  defaultValue: "Ed25519"
+                  constraints:
+                    nullable: false
+              - column:
+                  name: payload_version
+                  type: int
+                  defaultValueNumeric: 1
+                  constraints:
+                    nullable: false
+        - modifyDataType:
+            tableName: audit_checkpoints
+            columnName: signature
+            newDataType: varchar(1024)

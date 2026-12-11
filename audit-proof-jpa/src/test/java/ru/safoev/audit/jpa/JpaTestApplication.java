@@ -1,0 +1,9 @@
+package ru.safoev.audit.jpa;
+
+import org.springframework.boot.SpringBootConfiguration;
+import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
+
+@SpringBootConfiguration
+@EnableAutoConfiguration
+class JpaTestApplication {
+}
